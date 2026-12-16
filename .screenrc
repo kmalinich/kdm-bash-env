@@ -22,6 +22,10 @@ monitor on
 # Enable 24bit color
 truecolor on
 
+# Disable bell ringing
+vbell off
+bell_msg ""
+
 # Configure colorful informative status bar
 # https://wiki.archlinux.org/title/GNU_Screen#Informative_statusbar
 hardstatus off
