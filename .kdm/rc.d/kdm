@@ -205,20 +205,24 @@ _kdm_update() {
 
 
 	# Wait for Git processes to complete
-	WAIT_COUNT="0"
-	WAIT_LIMIT="180"
+	WAIT_COUNT='0'
+	WAIT_LIMIT='180'
 
 	# Wait longer on slower CPUs
-	if [[ "${UNAME}" == "Darwin" ]]; then
-		case "${UNAME_MACHINE}" in
-			arm64)  CPU_MAX_MHZ="3600" ;; # Hack: Just fake it, Apple Silicon is hella fast
-			x86_64) CPU_MAX_MHZ="$(($(sysctl -n hw.cpufrequency)/1000000))" ;;
-		esac
-	else
-		CPU_MAX_MHZ="$(lscpu --extended=MAXMHZ | sort -nr | head -n 1 | awk -F '.' '{print $1}')"
-	fi
+	case "$(uname)" in
+		Darwin)
+			case "${UNAME_MACHINE}" in
+				arm64)  CPU_MAX_MHZ='3600' ;; # Hack: Just fake it, Apple Silicon is hella fast
+				x86_64) CPU_MAX_MHZ="$(($(sysctl -n hw.cpufrequency)/1000000))" ;;
+			esac
+			;;
 
-	[[ "${CPU_MAX_MHZ}" -le "2400" ]] && WAIT_LIMIT="600"
+		Linux)
+			CPU_MAX_MHZ="$(lscpu --extended=MAXMHZ | sort -nr | head -n 1 | awk -F '.' '{print $1}')"
+			;;
+	esac
+
+	[[ "${CPU_MAX_MHZ}" -le '2400' ]] && WAIT_LIMIT='600'
 
 
 	while _g_pids > /dev/null 2>&1; do
